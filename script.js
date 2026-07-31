@@ -109,15 +109,15 @@ const projects = [
     },
     {
         id: 7,
-        title: "Purry Leveling (RPG Game)",
-        role: "Software Developer",
-        description: "A C++-based application simulating a turn-based RPG with a dungeon system. Implements OOP principles from IF2010. Players choose from 5 character classes (Fighter, Mage, Assassin, Necromancer, Berserker), explore dungeons, fight monsters, collect items, and level up through a skill system.",
-        images: ["../images/portfolio-5.png"],
-        tags: ["C++", "OOP"],
-        github: "#https://github.com/hnfadtya/Tubes1-OOP-KKP",
+        title: "Trast",
+        role: "Fullstack Developer",
+        description: "blockchain-based donation flow transparency system managed by Salman Charity Home. The website utilizes the capability of immutable transactions recorded by blockchain public network so that misappropriation of funds could be avoided.",
+        images: ["../images/Trast/home.png"],
+        tags: ["Solidity", "React JS", "Node.js", "PostgreSQL"],
+        github: "#https://trast.vercel.app",
         demo: null,
         featured: false,
-        category: "desktop"
+        category: "web"
     },
     {
         id: 8,
