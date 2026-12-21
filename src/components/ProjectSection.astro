@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import { groupByTrack, type Track } from '../lib/projects';
+import ProjectPanel from './ProjectPanel.astro';
+import ProjectList from './ProjectList.astro';
+
+interface Props {
+  track: Track;
+  title: string;
+  lede: string;
+}
+const { track, title, lede } = Astro.props;
+const all = (await getCollection('projects')).map((e) => ({ id: e.id, ...e.data }));
+const { featured, rest } = groupByTrack(all, track);
+// Wide layout only for artifacts that need the width.
+const wideFirst = featured[0]?.artifact?.kind === 'possession-timeline';
+const first = wideFirst ? featured[0] : undefined;
+const pair = wideFirst ? featured.slice(1) : featured;
+---
+
+<section id={track}>
+  <h2>{title}</h2>
+  <p class="lede">{lede}</p>
+  {first && <div class="solo"><ProjectPanel p={first} wide /></div>}
+  <div class="pair">
+    {pair.map((p) => <ProjectPanel p={p} />)}
+  </div>
+  <ProjectList items={rest} />
+</section>
+
+<style>
+  section {
+    padding: 0 0 96px;
+    scroll-margin-top: 80px;
+  }
+  h2 {
+    font-size: 34px;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-stretch: 94%;
+  }
+  .lede {
+    color: var(--slate);
+    font-size: 16.5px;
+    line-height: 1.55;
+    max-width: 60ch;
+    margin-bottom: 36px;
+  }
+  .solo {
+    margin-bottom: 20px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 859px) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

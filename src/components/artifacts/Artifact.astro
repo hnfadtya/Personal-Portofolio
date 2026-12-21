@@ -1,0 +1,16 @@
+---
+import AsrDecoding from './AsrDecoding.astro';
+import PossessionTimeline from './PossessionTimeline.astro';
+import ComplaintNormalizer from './ComplaintNormalizer.astro';
+import RagAnswer from './RagAnswer.astro';
+
+interface Props {
+  artifact: any;
+}
+const { artifact } = Astro.props;
+---
+
+{artifact.kind === 'asr-decoding' && <AsrDecoding data={artifact} />}
+{artifact.kind === 'possession-timeline' && <PossessionTimeline rows={artifact.rows} />}
+{artifact.kind === 'complaint-normalizer' && <ComplaintNormalizer {...artifact} />}
+{artifact.kind === 'rag-answer' && <RagAnswer {...artifact} />}

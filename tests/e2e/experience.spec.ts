@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.fixme('experience before projects', async ({ page }) => {
-  // #ai arrives in Task 7.
+test('experience before projects', async ({ page }) => {
   await page.goto('/');
   const xp = await page.locator('#experience').boundingBox();
   const ai = await page.locator('#ai').boundingBox();

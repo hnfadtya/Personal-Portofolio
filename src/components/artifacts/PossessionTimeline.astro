@@ -1,0 +1,84 @@
+---
+interface Props {
+  rows: { label: string; segments: { team: 'home' | 'away' | 'dead'; frames: number }[] }[];
+}
+const { rows } = Astro.props;
+---
+
+<div class="rows">
+  {
+    rows.map((r) => (
+      <div class="row">
+        <span>{r.label}</span>
+        <div class="tl" role="img" aria-label={`${r.label}: possession over time`}>
+          {r.segments.map((s) => (
+            <span class={s.team} style={`flex: ${s.frames} 0 0`} />
+          ))}
+        </div>
+      </div>
+    ))
+  }
+  <div class="legend">
+    <span><i class="home"></i>Home</span>
+    <span><i class="away"></i>Away</span>
+    <span><i class="dead"></i>Dead ball</span>
+  </div>
+</div>
+
+<style>
+  .rows {
+    display: grid;
+    gap: 14px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--slate);
+  }
+  .tl {
+    display: flex;
+    height: 24px;
+    border-radius: 6px;
+    overflow: hidden;
+    gap: 1.5px;
+  }
+  .tl span {
+    display: block;
+    height: 100%;
+  }
+  .home {
+    background: var(--blue);
+  }
+  .away {
+    background: #8fd0f0;
+  }
+  .dead {
+    background: #e2e6ee;
+  }
+  .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 12.5px;
+    color: var(--slate);
+    margin-left: 184px;
+  }
+  .legend i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 6px;
+  }
+  @media (max-width: 719px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .legend {
+      margin-left: 0;
+    }
+  }
+</style>

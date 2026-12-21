@@ -43,13 +43,15 @@ export const artifactSchema = z.discriminatedUnion('kind', [
     kind: z.literal('complaint-normalizer'),
     raw: z.string(),
     normalized: z.string(),
-    scores: z.array(
-      z.object({
-        pillar: z.string(),
-        score: z.number().min(0).max(1),
-        threshold: z.number().min(0).max(1),
-      }),
-    ),
+    scores: z
+      .array(
+        z.object({
+          pillar: z.string(),
+          score: z.number().min(0).max(1),
+          threshold: z.number().min(0).max(1),
+        }),
+      )
+      .optional(),
   }),
   z.object({
     kind: z.literal('rag-answer'),

@@ -1,0 +1,99 @@
+---
+import ProjectDialog from './ProjectDialog.astro';
+
+interface Props {
+  items: any[];
+}
+const { items } = Astro.props;
+const shortStack = (s: string[]) => s.slice(0, 3).join(', ');
+---
+
+{
+  items.length > 0 && (
+    <details class="more">
+      <summary>Show all ({items.length})</summary>
+      <ul>
+        {items.map((p) => (
+          <li data-project={p.id}>
+            <div class="main">
+              <div class="title">{p.title}</div>
+              <div class="stack">{shortStack(p.stack)}</div>
+            </div>
+            <div class="year">{p.year}</div>
+            <div class="links">
+              {p.links?.repo && <a href={p.links.repo} rel="noopener">Source</a>}
+              {p.links?.demo && <a href={p.links.demo} rel="noopener">Demo</a>}
+              <button type="button" data-open={`dlg-${p.id}`}>Details</button>
+            </div>
+            <ProjectDialog id={`dlg-${p.id}`} p={p} />
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+<style>
+  .more {
+    margin-top: 24px;
+    border-top: 1px solid var(--hair);
+  }
+  summary {
+    cursor: pointer;
+    padding: 16px 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--blue);
+    list-style-position: inside;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1fr 56px auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-top: 1px solid var(--hair);
+  }
+  .title {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .stack,
+  .year {
+    font-size: 13px;
+    color: var(--slate);
+  }
+  .year {
+    font-variant-numeric: tabular-nums;
+  }
+  .links {
+    display: flex;
+    gap: 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .links a,
+  .links button {
+    font: inherit;
+    color: var(--blue);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  @media (max-width: 719px) {
+    li {
+      grid-template-columns: 1fr auto;
+    }
+    .links {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

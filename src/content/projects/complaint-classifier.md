@@ -15,6 +15,10 @@ facts:
 stack: [Python, PyTorch, Transformers, scikit-learn]
 links:
   repo: https://github.com/hnfadtya/Public-Opinion-Classifier-in-Social-Media
+artifact:
+  kind: complaint-normalizer
+  raw: "Klu dmjq dapat jabatan dmjq lupa dgn qnfne nya 🤦‍♂️"
+  normalized: "kalau sudah dapat jabatan sudah lupa dengan dasar nya"
 caseStudy: true
 ---
 

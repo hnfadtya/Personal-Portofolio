@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+}
+const { src, alt } = Astro.props;
+---
+
+<div class="win">
+  <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+  <Image src={src} alt={alt} widths={[480, 800]} sizes="(min-width: 860px) 480px, 90vw" />
+</div>
+
+<style>
+  .win {
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .bar {
+    display: flex;
+    gap: 5px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--hair);
+    background: var(--paper);
+  }
+  .bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d5dbe8;
+  }
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+</style>

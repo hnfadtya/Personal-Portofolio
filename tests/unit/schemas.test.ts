@@ -49,6 +49,11 @@ describe('artifactSchema', () => {
       }).success,
     ).toBe(false);
   });
+  test('accepts complaint-normalizer without scores', () => {
+    expect(
+      artifactSchema.safeParse({ kind: 'complaint-normalizer', raw: 'r', normalized: 'n' }).success,
+    ).toBe(true);
+  });
   test('accepts rag-answer', () => {
     expect(
       artifactSchema.safeParse({

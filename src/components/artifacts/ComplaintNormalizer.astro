@@ -1,0 +1,128 @@
+---
+interface Props {
+  raw: string;
+  normalized: string;
+  scores?: { pillar: string; score: number; threshold: number }[];
+}
+const { raw, normalized, scores } = Astro.props;
+
+// Mark tokens that do not appear (case-insensitively) in the other text.
+const split = (s: string) => s.split(/\s+/).filter(Boolean);
+const rawTokens = split(raw);
+const cleanTokens = split(normalized);
+const mark = (tokens: string[], other: string[]) => {
+  const seen = new Set(other.map((t) => t.toLowerCase()));
+  return tokens.map((t) => ({ t, diff: !seen.has(t.toLowerCase()) }));
+};
+const rawParts = mark(rawTokens, cleanTokens);
+const cleanParts = mark(cleanTokens, rawTokens);
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+---
+
+<div class="norm">
+  <div class="raw" lang="id">
+    {rawParts.map((p, i) => <>{i > 0 && ' '}{p.diff ? <mark>{p.t}</mark> : p.t}</>)}
+  </div>
+  <div class="arrow">Normalised before classification</div>
+  <div class="raw clean" lang="id">
+    {cleanParts.map((p, i) => <>{i > 0 && ' '}{p.diff ? <mark>{p.t}</mark> : p.t}</>)}
+  </div>
+  {
+    scores && scores.length > 0 && (
+      <div class="bars">
+        {scores.map((s) => (
+          <div class:list={['bar-row', { hit: s.score >= s.threshold }]}>
+            <span>{s.pillar}</span>
+            <span class="track">
+              <span class="fill" style={`width:${pct(s.score)}`} />
+              <span class="thr" style={`left:${pct(s.threshold)}`} />
+            </span>
+            <span>{s.score.toFixed(2)}</span>
+          </div>
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .norm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .raw {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--slate);
+    overflow-wrap: anywhere;
+  }
+  .raw.clean {
+    color: var(--ink);
+  }
+  mark {
+    background: #fde8ec;
+    color: var(--err);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .clean mark {
+    background: #e3f5ee;
+    color: var(--ok);
+  }
+  .arrow {
+    font-size: 12.5px;
+    color: var(--slate);
+    padding-left: 4px;
+  }
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 38px;
+    gap: 10px;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--slate);
+  }
+  .bar-row.hit {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .track {
+    position: relative;
+    height: 8px;
+    background: #e2e6ee;
+    border-radius: 4px;
+  }
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 4px;
+    background: #b7c1d6;
+  }
+  .hit .fill {
+    background: var(--blue);
+  }
+  .thr {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: var(--ink);
+    border-radius: 1px;
+  }
+  .bar-row > span:last-child {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+</style>

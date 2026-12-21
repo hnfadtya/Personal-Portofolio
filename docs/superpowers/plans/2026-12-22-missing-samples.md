@@ -7,7 +7,7 @@ Artifact panels render text only when `artifact` is omitted. Nothing below was i
 | Project | Missing item | What was checked |
 |---|---|---|
 | `ball-possession` | PossessionNet + Viterbi per-frame labels for the same frame window as a raw tracking run | The repo commits only `evaluation/results/baseline_raw.csv` (nearest-player baseline) and the public ground truth. The final submission CSV is gitignored and the tracking data is not in the repo, so the second row cannot be built from real output. |
-| `complaint-classifier` | Per-comment pillar scores for one disguised comment | `EDA/EDA_ACTION2026.md` section 5.1 has real raw to normalised pairs (for example `Klu dmjq dapat jabatan dmjq lupa dgn qnfne nya` to `kalau sudah dapat jabatan sudah lupa dengan dasar nya`) and `Result/Submission11-FINAL/cv_summary.json` has the per-pillar thresholds. No per-comment probabilities are committed (submissions are binary, the dataset is not in the repo). |
+| `complaint-classifier` | Per-comment pillar scores for the sample comment | The raw to normalised pair is real and now shown (`EDA/EDA_ACTION2026.md` section 5.1, raw string includes the trailing emoji). `Result/Submission11-FINAL/cv_summary.json` has the per-pillar thresholds, but no per-comment probabilities are committed (submissions are binary, the dataset is not in the repo), so the score bars are omitted. |
 
 Found and used: `javanese-asr` (`results/evaluation/*/utterances.csv`, utterance `K3_S01_T03_S01_T03_001_Q01_000000_001630`), `chess-rag` (`eval/hasil_evaluasi.json`, Q02, plus `data/chunks.jsonl`).
 
