@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'astro/zod';
 import {
   artifactSchema,
+  achievementSchema,
   profileSchema,
   projectSchema,
 } from '../../src/content/schemas';
@@ -66,7 +67,26 @@ describe('artifactSchema', () => {
   });
 });
 
+const profileBase = {
+  name: 'N',
+  headline: ['a', 'b'],
+  context: 'c',
+  email: 'a@b.co',
+  linkedin: 'https://x.y',
+  github: 'https://x.y',
+  cv: { ai: '/cv/ai-ml.pdf', software: '/cv/software.pdf' },
+  education: { school: 'S', degree: 'D', start: '2023-07', end: '2027-10' },
+  skills: [{ group: 'G', items: ['a'] }],
+};
+
 describe('profileSchema', () => {
+  test('accepts education and skills', () => {
+    expect(profileSchema.safeParse(profileBase).success).toBe(true);
+  });
+  test('rejects a profile without education', () => {
+    const { education: _e, ...rest } = profileBase;
+    expect(profileSchema.safeParse(rest).success).toBe(false);
+  });
   test('rejects a phone key', () => {
     expect(
       profileSchema.safeParse({
@@ -80,5 +100,13 @@ describe('profileSchema', () => {
         phone: '123',
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('achievementSchema', () => {
+  const a = { title: 'T', organizer: 'O', date: '2026-11' };
+  test('requires rank', () => {
+    expect(achievementSchema.safeParse(a).success).toBe(false);
+    expect(achievementSchema.safeParse({ ...a, rank: 'Top 10' }).success).toBe(true);
   });
 });

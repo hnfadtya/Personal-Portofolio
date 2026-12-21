@@ -1,14 +1,17 @@
 - id: more-than-a-hack
-  title: 42nd of 700 teams
-  organizer: More Than a Hack 2026, Metrica Sports x Barcelona FC
+  rank: 42nd of 700
+  title: More Than a Hack 2026
+  organizer: Metrica Sports and FC Barcelona
   date: "2026-11"
   project: ball-possession
 - id: action-data-mining
-  title: Top 10
-  organizer: Action Data Mining 2026, Unesa
+  rank: Top 10
+  title: Action Data Mining 2026
+  organizer: Universitas Negeri Surabaya
   date: "2026-10"
   project: complaint-classifier
 - id: astratech
-  title: 3rd place
-  organizer: AstraTech Business Case Competition, Politeknik Astra
+  rank: 3rd place
+  title: AstraTech Business Case Competition
+  organizer: Politeknik Astra
   date: "2025-11"

@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+
+const items = (await getCollection('achievements'))
+  .map((e) => e.data)
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const when = (m: string) => `${months[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+---
+
+<section id="achievements">
+  <h2>Achievements</h2>
+  <ul>
+    {
+      items.map((a) => (
+        <li>
+          <div class="rank">{a.rank}</div>
+          <div>
+            <div class="title">
+              {a.project ? <a href={`/projects/${a.project}`}>{a.title}</a> : a.title}
+            </div>
+            <div class="meta">
+              {a.organizer}. {when(a.date)}
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  section {
+    padding: 0 0 96px;
+    scroll-margin-top: 80px;
+  }
+  h2 {
+    font-size: 34px;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-stretch: 94%;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 24px;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+    align-items: baseline;
+    border-top: 1px solid var(--hair);
+    padding: 20px 0;
+  }
+  .rank {
+    color: var(--blue);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .meta {
+    color: var(--slate);
+    font-size: 15px;
+    margin-top: 2px;
+  }
+  @media (max-width: 859px) {
+    li {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+</style>

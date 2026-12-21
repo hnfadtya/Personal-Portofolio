@@ -106,6 +106,7 @@ export const experienceSchema = z.object({
 });
 
 export const achievementSchema = z.object({
+  rank: z.string(),
   title: z.string(),
   organizer: z.string(),
   date: month,
@@ -128,5 +129,13 @@ export const profileSchema = z
     linkedin: z.string().url(),
     github: z.string().url(),
     cv: z.object({ ai: z.literal('/cv/ai-ml.pdf'), software: z.literal('/cv/software.pdf') }),
+    education: z.object({
+      school: z.string(),
+      degree: z.string(),
+      start: month,
+      end: month,
+      note: z.string().optional(),
+    }),
+    skills: z.array(z.object({ group: z.string(), items: z.array(z.string()) })),
   })
   .strict();

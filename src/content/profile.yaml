@@ -10,3 +10,22 @@ main:
   cv:
     ai: /cv/ai-ml.pdf
     software: /cv/software.pdf
+  education:
+    school: Institut Teknologi Bandung
+    degree: Informatics Engineering
+    start: "2023-07"
+    end: "2027-10"
+    note: expected graduation
+  skills:
+    - group: Programming languages
+      items: [Python, Java, C++, SQL, JavaScript, PHP, TypeScript, Kotlin]
+    - group: AI and machine learning
+      items: [Computer vision, Speech processing, NLP, RAG, "RNN, LSTM, and GRU models"]
+    - group: Web development
+      items: [AWS, React.js, Node.js, Flask]
+    - group: Cloud and DevOps
+      items: [Docker, "AWS (EC2, IAM)", Google Cloud Platform Fundamentals]
+    - group: Data engineering and analytics
+      items: [PostgreSQL, MariaDB, Prisma ORM, Scikit-Learn, TensorFlow]
+    - group: Design
+      items: [Canva, Figma]
