@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction v3 · Hanif Kalyana Aditya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #ffffff;
+    --mist: #f5f7fb;
+    --ink: #131a2e;
+    --slate: #586176;
+    --hair: #e5e9f2;
+    --blue: #2446c9;
+    --blue-soft: #e9efff;
+    --ok: #138a63;
+    --err: #d23f57;
+    --max: 1120px;
+    --gutter: 40px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Instrument Sans", system-ui, sans-serif; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+  .note { background: #fff8db; border-bottom: 1px solid #f0e3a8; font-size: 13px; padding: 10px 20px; color: #5a4b12; text-align: center; }
+
+  .page { position: relative; overflow: hidden; }
+  /* loss-landscape contours instead of dots */
+  #contours { position: absolute; inset: 0 0 auto 0; width: 100%; height: 1000px; z-index: 0; pointer-events: none;
+    mask-image: radial-gradient(120% 90% at 78% 20%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(120% 90% at 78% 20%, #000 30%, transparent 75%); }
+  .aurora { position: absolute; z-index: 0; top: -140px; right: -180px; width: 1000px; height: 960px; pointer-events: none;
+    background:
+      radial-gradient(34% 40% at 64% 34%, rgba(46, 92, 255, .62), transparent 72%),
+      radial-gradient(26% 32% at 84% 54%, rgba(110, 205, 255, .58), transparent 72%),
+      radial-gradient(22% 24% at 48% 60%, rgba(150, 170, 255, .50), transparent 72%),
+      radial-gradient(18% 20% at 78% 16%, rgba(120, 225, 215, .45), transparent 72%);
+    filter: blur(40px); }
+  .rails { position: relative; z-index: 1; max-width: var(--max); margin: 0 auto; border-left: 1px solid var(--hair); border-right: 1px solid var(--hair); }
+  .wrap { padding: 0 var(--gutter); }
+
+  /* nav aligned to the content column */
+  header { position: sticky; top: 12px; z-index: 5; max-width: var(--max); margin: 12px auto 0; padding: 0 var(--gutter); }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 24px; border-radius: 16px;
+    background: rgba(255,255,255,.6); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.9); box-shadow: inset 0 1px 0 #fff, 0 8px 28px rgba(20, 40, 110, .08); }
+  .nav .who { font-weight: 600; font-size: 19px; letter-spacing: -.02em; }
+  .nav nav { display: flex; gap: 28px; font-size: 14.5px; color: var(--slate); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 10px 16px; text-decoration: none; cursor: pointer; border: 0; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-quiet { background: rgba(255,255,255,.75); color: var(--ink); border: 1px solid var(--hair); }
+
+  .hero { padding: 120px 0 64px; max-width: 900px; }
+  .hero h1 { font-size: clamp(40px, 5.6vw, 68px); line-height: 1.04; letter-spacing: -.038em; font-weight: 600; font-stretch: 92%; }
+  .hero h1 .cont { color: #67708a; }
+  .hero .actions { display: flex; gap: 12px; margin-top: 36px; }
+  .hero .where { margin-top: 22px; font-size: 15px; color: var(--slate); }
+
+  .window { position: relative; border-radius: 22px; overflow: hidden; margin-bottom: 96px;
+    background: rgba(255,255,255,.64); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.9); box-shadow: inset 0 1px 0 #fff, 0 24px 60px rgba(20, 40, 110, .10); }
+  .window .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--hair); font-size: 12.5px; color: var(--slate); }
+  .window .dots { display: flex; gap: 6px; margin-right: 10px; }
+  .window .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d9dde7; display: block; }
+  .asr { display: grid; grid-template-columns: 1.4fr 1fr; }
+  .asr .left { padding: 32px 36px; border-right: 1px solid var(--hair); }
+  .asr .right { padding: 32px 36px; background: rgba(245,247,251,.6); }
+  .lbl { font-size: 13px; color: var(--slate); margin-bottom: 10px; }
+  .asr .ref { font-size: 22px; letter-spacing: -.01em; margin-bottom: 28px; color: var(--slate); }
+  .asr .hyp { font-size: 30px; letter-spacing: -.02em; font-weight: 500; min-height: 44px; }
+  .w { display: inline-block; margin-right: .28em; transition: color .4s ease, text-decoration-color .4s ease; text-decoration: underline wavy transparent; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+  .w.err { color: var(--err); text-decoration-color: rgba(210,63,87,.55); }
+  .stage { margin-top: 26px; font-size: 14px; color: var(--slate); }
+  .stage b { color: var(--ink); font-weight: 600; }
+  .steps { display: flex; flex-direction: column; gap: 4px; }
+  .step { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 12px 14px; border-radius: 12px; font-size: 14.5px; color: var(--slate); cursor: pointer; transition: background .4s ease, color .4s ease, box-shadow .4s ease; }
+  .step .v { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .step.on { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
+  .step.on .v { color: var(--blue); }
+  .asr .foot { margin-top: 18px; font-size: 13px; color: var(--slate); line-height: 1.5; }
+
+  section { padding: 0 0 96px; }
+  h2 { font-size: 34px; letter-spacing: -.03em; font-weight: 600; margin-bottom: 10px; font-stretch: 94%; }
+  .lede { color: var(--slate); font-size: 16.5px; line-height: 1.55; max-width: 60ch; margin-bottom: 36px; }
+
+  .panel { border: 1px solid var(--hair); border-radius: 18px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+  .panel .art { background: var(--mist); padding: 26px; border-bottom: 1px solid var(--hair); min-height: 210px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .panel .txt { padding: 22px 26px 26px; }
+  .panel .ctx { font-size: 13px; color: var(--slate); margin-bottom: 6px; }
+  .panel h3 { font-size: 20px; letter-spacing: -.02em; font-weight: 600; margin-bottom: 6px; }
+  .panel p { color: var(--slate); font-size: 14.5px; line-height: 1.55; }
+  .facts { display: flex; gap: 28px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
+  .facts div { font-size: 12.5px; color: var(--slate); }
+  .facts strong { display: block; font-size: 19px; color: var(--ink); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .facts .rank strong { color: var(--blue); }
+
+  /* wide panel */
+  .panel.wide { flex-direction: row; margin-bottom: 20px; }
+  .panel.wide .art { flex: 1.35; border-bottom: 0; border-right: 1px solid var(--hair); padding: 32px; }
+  .panel.wide .txt { flex: 1; padding: 28px 30px; display: flex; flex-direction: column; justify-content: center; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* possession timeline */
+  .tl-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 14px; font-size: 13px; color: var(--slate); }
+  .tl { display: flex; height: 24px; border-radius: 6px; overflow: hidden; gap: 1.5px; }
+  .tl span { display: block; height: 100%; }
+  .h { background: var(--blue); } .a { background: #8fd0f0; } .d { background: #e2e6ee; }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--slate); margin-left: 184px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+  /* complaint classifier */
+  .raw { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13.5px; background: #fff; border: 1px solid var(--hair); border-radius: 10px; padding: 10px 12px; color: var(--slate); }
+  .raw.clean { color: var(--ink); }
+  .raw mark { background: #fde8ec; color: var(--err); border-radius: 3px; padding: 0 2px; }
+  .raw.clean mark { background: #e3f5ee; color: var(--ok); }
+  .arrow { font-size: 12.5px; color: var(--slate); padding-left: 4px; }
+  .bars { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 38px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--slate); }
+  .bar-row.hit { color: var(--ink); font-weight: 600; }
+  .track { position: relative; height: 8px; background: #e2e6ee; border-radius: 4px; }
+  .fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #b7c1d6; }
+  .hit .fill { background: var(--blue); }
+  .thr { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); border-radius: 1px; }
+  .bar-row span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* rag */
+  .q { align-self: flex-end; background: #fff; border: 1px solid var(--hair); border-radius: 14px 14px 4px 14px; padding: 10px 14px; font-size: 14px; max-width: 88%; }
+  .ans { background: #fff; border: 1px solid var(--hair); border-radius: 14px 14px 14px 4px; padding: 12px 14px; font-size: 14px; line-height: 1.5; max-width: 94%; }
+  .ans sup { color: var(--blue); font-weight: 600; font-size: 11px; margin-left: 1px; }
+  .src { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--hair); font-size: 12.5px; color: var(--slate); line-height: 1.6; }
+  .src sup { color: var(--blue); font-weight: 600; margin-right: 4px; }
+
+  .xp { display: grid; grid-template-columns: 1fr 1.05fr; gap: 40px; align-items: center; border-top: 1px solid var(--hair); padding-top: 32px; }
+  .xp .role { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .xp .org { color: var(--slate); margin-top: 4px; font-size: 15px; }
+  .xp p { margin-top: 16px; color: var(--slate); font-size: 15px; line-height: 1.6; max-width: 52ch; }
+  .review { border: 1px solid var(--hair); border-radius: 16px; background: #fff; overflow: hidden; }
+  .review .head { padding: 12px 16px; font-size: 13px; color: var(--slate); border-bottom: 1px solid var(--hair); background: var(--mist); }
+  .chg { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--hair); }
+  .chg:last-child { border-bottom: 0; }
+  .chg code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; display: block; line-height: 1.7; }
+  .chg .del, .chg .add { display: block; } .chg .del { color: var(--err); } .chg .add { color: var(--ok); }
+  .chg .acts { display: flex; gap: 6px; }
+  .chg .acts span { font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--hair); }
+  .chg .acts .yes { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="note">Mockup arah visual v3 (palet biru). Kalimat ASR, komentar, jawaban RAG, timeline, skor, dan nilai config di sini <b>ilustrasi</b>, nanti diganti sampel asli.</div>
+
+<div class="page">
+  <canvas id="contours"></canvas>
+  <div class="aurora"></div>
+
+  <header>
+    <div class="nav">
+      <span class="who">Hanif Kalyana Aditya</span>
+      <nav><span>Experience</span><span>AI/ML</span><span>Software</span><span>About</span></nav>
+      <a class="btn btn-primary">Download CV</a>
+    </div>
+  </header>
+
+  <div class="rails"><div class="wrap">
+    <div class="hero">
+      <h1>I build machine learning systems. <span class="cont">And the software that puts them to work.</span></h1>
+      <p class="where">Informatics Engineering at ITB. Most recently AI Engineer Intern at Telkomsel.</p>
+      <div class="actions"><a class="btn btn-primary">See AI/ML work</a><a class="btn btn-quiet">See software work</a></div>
+    </div>
+
+    <div class="window">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span>Javanese speech recognition, decoding one test utterance</div>
+      <div class="asr">
+        <div class="left">
+          <div class="lbl">What was said</div>
+          <div class="ref">aku arep lunga menyang pasar sesuk esuk</div>
+          <div class="lbl">What the model heard</div>
+          <div class="hyp" id="hyp"></div>
+          <div class="stage" id="stageTxt"></div>
+        </div>
+        <div class="right">
+          <div class="lbl">Test-set word error rate</div>
+          <div class="steps">
+            <div class="step" data-i="0"><span>Zero-shot, greedy</span><span class="v">54.6%</span></div>
+            <div class="step" data-i="1"><span>Fine-tuned, greedy</span><span class="v">38.5%</span></div>
+            <div class="step" data-i="2"><span>Fine-tuned + trigram LM</span><span class="v">32.6%</span></div>
+          </div>
+          <p class="foot">wav2vec 2.0 fine-tuned on about 3.5 hours of Javanese from 20 speakers. No speaker appears in more than one split.</p>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Selected AI/ML work</h2>
+      <p class="lede">Each project shows a piece of what it actually produces. Open one for the problem, the approach, and what did not work.</p>
+
+      <div class="panel wide">
+        <div class="art">
+          <div class="tl-row"><span>Raw tracking</span>
+            <div class="tl"><span class="h" style="flex:6"></span><span class="d" style="flex:2"></span><span class="h" style="flex:3"></span><span class="a" style="flex:2"></span><span class="h" style="flex:2"></span><span class="d" style="flex:5"></span><span class="a" style="flex:3"></span><span class="h" style="flex:1"></span><span class="a" style="flex:6"></span><span class="d" style="flex:3"></span><span class="a" style="flex:2"></span><span class="h" style="flex:5"></span></div></div>
+          <div class="tl-row"><span>PossessionNet + Viterbi</span>
+            <div class="tl"><span class="h" style="flex:13"></span><span class="d" style="flex:3"></span><span class="a" style="flex:12"></span><span class="d" style="flex:4"></span><span class="h" style="flex:8"></span></div></div>
+          <div class="legend"><span><i class="h"></i>Home</span><span><i class="a"></i>Away</span><span><i class="d"></i>Dead ball</span></div>
+        </div>
+        <div class="txt">
+          <div class="ctx">More Than a Hack 2026, Metrica Sports and FC Barcelona</div>
+          <h3>Ball possession from noisy tracking</h3>
+          <p>Labels all 199,319 frames of a LaLiga match without a single human label on that match.</p>
+          <div class="facts">
+            <div class="rank"><strong>42nd of 700</strong>final ranking</div>
+            <div><strong>0.758</strong>spellF1, validation</div>
+            <div><strong>81.4%</strong>ball coverage</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pair">
+        <div class="panel">
+          <div class="art">
+            <div class="raw"><mark>j4l4n</mark> <mark>d3k4t</mark> <mark>rum4h</mark> <mark>ru5ak</mark> parah, <mark>ud4h</mark> 3 bulan</div>
+            <div class="arrow">after normalisation</div>
+            <div class="raw clean"><mark>jalan</mark> <mark>dekat</mark> <mark>rumah</mark> <mark>rusak</mark> parah, <mark>udah</mark> 3 bulan</div>
+            <div class="bars">
+              <div class="bar-row hit"><span>Infrastructure</span><div class="track"><div class="fill" style="width:94%"></div><div class="thr" style="left:46%"></div></div><span>0.94</span></div>
+              <div class="bar-row"><span>Transportation</span><div class="track"><div class="fill" style="width:31%"></div><div class="thr" style="left:52%"></div></div><span>0.31</span></div>
+              <div class="bar-row"><span>Health</span><div class="track"><div class="fill" style="width:3%"></div><div class="thr" style="left:40%"></div></div><span>0.03</span></div>
+            </div>
+          </div>
+          <div class="txt">
+            <div class="ctx">Action Data Mining 2026, Universitas Negeri Surabaya</div>
+            <h3>Public complaint classifier</h3>
+            <p>Sorts disguised social-media complaints into nine public-service pillars, each with its own decision threshold.</p>
+            <div class="facts">
+              <div class="rank"><strong>Top 10</strong>final ranking</div>
+              <div><strong>0.932</strong>macro-F1, leaderboard</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="art">
+            <div class="q">Does a player lose the FM title if their rating drops below 2300?</div>
+            <div class="ans">No. Once awarded, FIDE titles are held for life<sup>1</sup>, unless revoked by FIDE<sup>2</sup>.
+              <div class="src"><sup>1</sup>Title Regulations, chunk 12<br><sup>2</sup>Title Regulations, chunk 31</div></div>
+          </div>
+          <div class="txt">
+            <div class="ctx">Personal project, 2026</div>
+            <h3>Grounded RAG on a local model</h3>
+            <p>Answers questions on FIDE title rules with Qwen running locally through Ollama. Every answer cites the chunks it used.</p>
+            <div class="facts">
+              <div><strong>Local</strong>no data leaves the machine</div>
+              <div><strong>Cited</strong>every answer, by chunk</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="xp">
+        <div>
+          <div class="role">AI Engineer Intern</div>
+          <div class="org">Telkomsel, Transaction and Payment Domain. June to August 2026</div>
+          <p>Built an LLM assistant that reads requests sent as text, images, PDF, or Excel, and proposes configuration changes. A reviewer accepts or declines each one before anything is applied.</p>
+        </div>
+        <div class="review">
+          <div class="head">Proposed changes from one request</div>
+          <div class="chg"><code><span class="del">− banner.title = "Old campaign"</span><span class="add">+ banner.title = "New campaign"</span></code><div class="acts"><span>Decline</span><span class="yes">Accept</span></div></div>
+          <div class="chg"><code><span class="del">− banner.end_date = 2026-06-30</span><span class="add">+ banner.end_date = 2026-07-31</span></code><div class="acts"><span>Decline</span><span class="yes">Accept</span></div></div>
+        </div>
+      </div>
+    </section>
+  </div></div>
+</div>
+
+<script>
+  /* ASR decoding sequence */
+  const ref = "aku arep lunga menyang pasar sesuk esuk".split(" ");
+  const stages = [
+    { words: "aku arek lungo nyang pasar sesok esok".split(" "), txt: "<b>Zero-shot.</b> A pretrained model that has never been fine-tuned on this data." },
+    { words: "aku arep lunga nyang pasar sesok esuk".split(" "), txt: "<b>Fine-tuned.</b> Trained on about two hours of transcribed Javanese." },
+    { words: "aku arep lunga menyang pasar sesok esuk".split(" "), txt: "<b>Plus a language model.</b> Familiar words get fixed. Rare ones, like <i>sesuk</i>, still slip." }
+  ];
+  const hyp = document.getElementById("hyp"), st = document.getElementById("stageTxt"), steps = document.querySelectorAll(".step");
+  function show(i) {
+    hyp.innerHTML = stages[i].words.map((w, k) => `<span class="w ${w !== ref[k] ? "err" : ""}">${w}</span>`).join("");
+    st.innerHTML = stages[i].txt;
+    steps.forEach(el => el.classList.toggle("on", +el.dataset.i === i));
+  }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) show(2); else { show(0); setTimeout(() => show(1), 2200); setTimeout(() => show(2), 4400); }
+  steps.forEach(el => el.addEventListener("click", () => show(+el.dataset.i)));
+
+  /* Loss-landscape contour lines (marching squares) */
+  (function () {
+    const cv = document.getElementById("contours"), dpr = devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+    const wells = [[.72, .30, -1.0, .16], [.88, .62, -.6, .12], [.55, .70, .5, .14], [.95, .12, .4, .10], [.40, .25, .35, .18]];
+    const f = (x, y) => wells.reduce((s, [cx, cy, a, r]) => s + a * Math.exp(-((x - cx) ** 2 + ((y - cy) * H / W) ** 2) / (r * r)), 0) + .15 * x;
+    const N = 140, M = Math.round(N * H / W), dx = W / N, dy = H / M, g = [];
+    for (let j = 0; j <= M; j++) { g[j] = []; for (let i = 0; i <= N; i++) g[j][i] = f(i / N, j / M); }
+    ctx.lineWidth = 1; ctx.strokeStyle = "rgba(36, 70, 201, 0.14)";
+    const lerp = (a, b, t) => a + (b - a) * t;
+    for (let L = -1.0; L <= .6; L += .07) {
+      ctx.beginPath();
+      for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
+        const a = g[j][i], b = g[j][i + 1], c = g[j + 1][i + 1], d = g[j + 1][i];
+        const x = i * dx, y = j * dy, pts = [];
+        if ((a < L) !== (b < L)) pts.push([x + dx * (L - a) / (b - a), y]);
+        if ((b < L) !== (c < L)) pts.push([x + dx, y + dy * (L - b) / (c - b)]);
+        if ((d < L) !== (c < L)) pts.push([x + dx * (L - d) / (c - d), y + dy]);
+        if ((a < L) !== (d < L)) pts.push([x, y + dy * (L - a) / (d - a)]);
+        if (pts.length >= 2) { ctx.moveTo(...pts[0]); ctx.lineTo(...pts[1]); }
+        if (pts.length === 4) { ctx.moveTo(...pts[2]); ctx.lineTo(...pts[3]); }
+      }
+      ctx.stroke();
+    }
+  })();
+</script>
+</body>
+</html>
