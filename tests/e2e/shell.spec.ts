@@ -26,7 +26,7 @@ test('email is correct', async ({ page }) => {
 
 test('nav stays visible on scroll', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => window.scrollTo(0, 2000));
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const box = await page.locator('.nav').boundingBox();
   expect(box!.y).toBeGreaterThanOrEqual(0);
   expect(box!.y).toBeLessThanOrEqual(20);

@@ -11,3 +11,9 @@
   --max: 1120px;
   --gutter: 40px;
 }
+
+@media (max-width: 719px) {
+  :root {
+    --gutter: 20px;
+  }
+}

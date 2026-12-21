@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import HeroContours from './HeroContours.astro';
 import AsrDecoding from './artifacts/AsrDecoding.astro';
+import Rails from './Rails.astro';
 
 const profile = (await getEntry('profile', 'main'))!.data;
 const asr = (await getEntry('projects', 'javanese-asr'))?.data.artifact;
@@ -11,20 +12,17 @@ const [lead, ...rest] = profile.headline;
 <div class="page" id="hero">
   <HeroContours />
   <div class="aurora"></div>
-  <div class="rails">
-    <div class="wrap">
-      <div class="hero">
-        <h1>{lead} <span class="cont">{rest.join(' ')}</span></h1>
-        <p class="where">{profile.context}</p>
-        <div class="actions">
-          <a class="hbtn primary" href="#ai">See AI/ML work</a>
-          <a class="hbtn quiet" href="#software">See software work</a>
-        </div>
-      </div>
-      {asr?.kind === 'asr-decoding' && <AsrDecoding data={asr} href="/projects/javanese-asr" />}
-      <slot />
+  <Rails>
+  <div class="hero">
+    <h1>{lead} <span class="cont">{rest.join(' ')}</span></h1>
+    <p class="where">{profile.context}</p>
+    <div class="actions">
+      <a class="hbtn primary" href="#ai">See AI/ML work</a>
+      <a class="hbtn quiet" href="#software">See software work</a>
     </div>
   </div>
+  {asr?.kind === 'asr-decoding' && <AsrDecoding data={asr} href="/projects/javanese-asr" />}
+  </Rails>
 </div>
 
 <style>
@@ -46,17 +44,6 @@ const [lead, ...rest] = profile.headline;
       radial-gradient(22% 24% at 48% 60%, rgba(150, 170, 255, 0.5), transparent 72%),
       radial-gradient(18% 20% at 78% 16%, rgba(120, 225, 215, 0.45), transparent 72%);
     filter: blur(40px);
-  }
-  .rails {
-    position: relative;
-    z-index: 1;
-    max-width: var(--max);
-    margin: 0 auto;
-    border-left: 1px solid var(--hair);
-    border-right: 1px solid var(--hair);
-  }
-  .wrap {
-    padding: 0 var(--gutter);
   }
   .hero {
     padding: 120px 0 64px;
@@ -102,9 +89,6 @@ const [lead, ...rest] = profile.headline;
     border: 1px solid var(--hair);
   }
   @media (max-width: 719px) {
-    :root {
-      --gutter: 20px;
-    }
     .hero {
       padding: 72px 0 40px;
     }

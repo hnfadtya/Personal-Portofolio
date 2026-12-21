@@ -1,0 +1,16 @@
+<div class="rails"><div class="wrap"><slot /></div></div>
+
+<style>
+  .rails {
+    position: relative;
+    z-index: 1;
+    display: flow-root;
+    max-width: var(--max);
+    margin: 0 auto;
+    border-left: 1px solid var(--hair);
+    border-right: 1px solid var(--hair);
+  }
+  .wrap {
+    padding: 0 var(--gutter);
+  }
+</style>
