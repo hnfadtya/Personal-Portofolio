@@ -1,0 +1,58 @@
+---
+import { getEntry } from 'astro:content';
+
+const profile = (await getEntry('profile', 'main'))!.data;
+---
+
+<footer class="site-footer">
+  <div class="inner">
+    <p class="name">{profile.name}</p>
+    <ul>
+      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+      <li><a href={profile.linkedin} rel="noopener">LinkedIn</a></li>
+      <li><a href={profile.github} rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--hair);
+    margin-top: 96px;
+  }
+  .inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 32px var(--gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+  .name {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    list-style: none;
+    padding: 0;
+    font-size: 14.5px;
+    color: var(--slate);
+  }
+  a {
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  @media (max-width: 719px) {
+    .inner {
+      padding: 28px 20px;
+    }
+  }
+</style>
