@@ -82,3 +82,17 @@ test('complaint normaliser marks only differing tokens', async ({ page }) => {
   expect(marks).toContain('dasar');
   expect(marks).not.toContain('dapat');
 });
+
+test('dialog images have alt text and body renders', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('dialog img[alt=""]')).toHaveCount(0);
+  const body = page.locator('#dlg-us-stock-dashboard .body');
+  await expect(body).toContainText('Dashboard analytics');
+});
+
+test('og image and favicon', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://hanifaditya.netlify.app/og.png');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /AI\/ML.*software/);
+});

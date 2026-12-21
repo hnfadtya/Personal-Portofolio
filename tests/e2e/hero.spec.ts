@@ -35,3 +35,20 @@ test.describe('asr artifact', () => {
     await expect(row).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+test('hero text colours and mobile aurora', async ({ page }, info) => {
+  await page.goto('/');
+  const where = await page.locator('.where').evaluate((el) => getComputedStyle(el).color);
+  expect(where).toBe('rgb(74, 82, 104)');
+  const aurora = await page.locator('.aurora').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { w: parseFloat(s.width), o: parseFloat(s.opacity) };
+  });
+  if (info.project.name === 'mobile') {
+    expect(aurora.w).toBe(620);
+    expect(aurora.o).toBeCloseTo(0.7);
+  } else {
+    expect(aurora.w).toBe(1000);
+    expect(aurora.o).toBe(1);
+  }
+});

@@ -12,6 +12,11 @@ const links = [
   p.links?.demo && { href: p.links.demo, text: 'Live demo' },
   p.report && { href: p.report, text: 'Report (PDF)' },
 ].filter(Boolean) as { href: string; text: string }[];
+// Alt text from the file name, e.g. "data-management.png" -> "data management".
+const altFor = (img: ImageMetadata, i: number) => {
+  const name = img.src.split('/').pop()?.split('.')[0]?.replace(/\.[0-9a-f]{8}$/i, '').replace(/[-_]+/g, ' ').trim();
+  return name && !/^\d+$/.test(name) ? `${p.title}, ${name} screen` : `${p.title}, screenshot ${i + 1}`;
+};
 ---
 
 <dialog id={id} aria-labelledby={`${id}-t`} data-project-dialog>
@@ -23,11 +28,12 @@ const links = [
     <button type="button" class="close" data-close aria-label="Close details">Close</button>
   </div>
   <p class="sum">{p.summary}</p>
+  {p.html && <div class="body" set:html={p.html} />}
   {
     images.length > 0 && (
       <div class="gallery">
-        {images.map((img) => (
-          <Image src={img} alt="" widths={[480, 800]} sizes="(min-width: 760px) 360px, 90vw" />
+        {images.map((img, i) => (
+          <Image src={img} alt={altFor(img, i)} widths={[480, 800]} sizes="(min-width: 760px) 360px, 90vw" />
         ))}
       </div>
     )
@@ -97,6 +103,37 @@ const links = [
     color: var(--slate);
     font-size: 15px;
     line-height: 1.6;
+  }
+  .body {
+    margin-top: 12px;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .body :global(p),
+  .body :global(ul),
+  .body :global(ol) {
+    margin: 0 0 10px;
+  }
+  .body :global(ul),
+  .body :global(ol) {
+    padding-left: 20px;
+  }
+  .body :global(li) {
+    margin-bottom: 4px;
+  }
+  .body :global(h2),
+  .body :global(h3) {
+    margin: 16px 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .body :global(a) {
+    color: var(--blue);
+    text-underline-offset: 3px;
+  }
+  .body :global(code) {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
   }
   .gallery {
     display: grid;

@@ -10,7 +10,7 @@ interface Props {
   lede: string;
 }
 const { track, title, lede } = Astro.props;
-const all = (await getCollection('projects')).map((e) => ({ id: e.id, ...e.data }));
+const all = (await getCollection('projects')).map((e) => ({ id: e.id, html: e.rendered?.html ?? '', ...e.data }));
 const { featured, rest } = groupByTrack(all, track);
 // Wide layout only for artifacts that need the width.
 const wideFirst = featured[0]?.artifact?.kind === 'possession-timeline';

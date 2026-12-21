@@ -17,7 +17,7 @@ interface Props {
 const { title, description, ogImage, ogType = 'website' } = Astro.props;
 const profile = (await getEntry('profile', 'main'))!.data;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+const image = new URL(ogImage ?? '/og.png', Astro.site).href;
 // Same rule as resolveFocus() in src/lib/focus.ts.
 const focusScript = `(function(){var f=new URLSearchParams(location.search).get('focus');f=f&&f.toLowerCase()==='software'?'software':'ai';document.documentElement.dataset.focus=f;var h=${JSON.stringify(profile.cv.software)};var set=function(){if(f!=='software')return;document.querySelectorAll('[data-cv-link]').forEach(function(a){a.setAttribute('href',h)})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',set);else set()})();`;
 ---
@@ -29,6 +29,7 @@ const focusScript = `(function(){var f=new URLSearchParams(location.search).get(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
