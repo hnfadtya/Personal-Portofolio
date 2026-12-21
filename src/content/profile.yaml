@@ -1,0 +1,12 @@
+main:
+  name: Hanif Kalyana Aditya
+  headline:
+    - I build machine learning systems.
+    - And the software that puts them to work.
+  context: Informatics Engineering at ITB. Most recently AI Engineer Intern at Telkomsel.
+  email: hanifaditya2304@gmail.com
+  linkedin: https://www.linkedin.com/in/hanifaditya/
+  github: https://github.com/hnfadtya
+  cv:
+    ai: /cv/ai-ml.pdf
+    software: /cv/software.pdf
