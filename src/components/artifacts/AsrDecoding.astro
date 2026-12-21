@@ -1,0 +1,238 @@
+---
+import { markErrors } from '../../lib/asr';
+
+interface Stage {
+  label: string;
+  hypothesis: string;
+  wer: string;
+  note: string;
+}
+interface Props {
+  data: { reference: string; stages: Stage[] };
+  title?: string;
+  foot?: string;
+  href?: string;
+}
+
+const {
+  data,
+  title = 'Javanese speech recognition, decoding one test utterance',
+  foot = 'wav2vec 2.0 fine-tuned on about 3.5 hours of Javanese from 20 speakers. No speaker appears in more than one split.',
+  href,
+} = Astro.props;
+const last = data.stages.length - 1;
+const stages = data.stages.map((s) => ({ ...s, words: markErrors(data.reference, s.hypothesis) }));
+---
+
+<div class="window" data-asr>
+  <div class="bar"><span class="dots"><i></i><i></i><i></i></span>{title}</div>
+  <div class="asr">
+    <div class="left">
+      <div class="lbl">What was said</div>
+      <div class="ref">{data.reference}</div>
+      <div class="lbl">What the model heard</div>
+      <div class="hyp">
+        {stages.map((s, i) => (
+          <p class="hyp-line" data-stage={i} hidden={i !== last}>
+            {s.words.map((w) => <span class:list={['w', { err: w.error }]}>{w.word}</span>)}
+          </p>
+        ))}
+      </div>
+      {stages.map((s, i) => (
+        <p class="stage" data-stage={i} hidden={i !== last}><b>{s.label}.</b> {s.note}</p>
+      ))}
+    </div>
+    <div class="right">
+      <div class="lbl">Test-set word error rate</div>
+      <div class="steps">
+        {stages.map((s, i) => (
+          <button type="button" class="step" data-i={i} aria-pressed={i === last ? 'true' : 'false'}>
+            <span>{s.label}</span><span class="v">{s.wer}</span>
+          </button>
+        ))}
+      </div>
+      <p class="foot">{foot}</p>
+      {href && <a class="more" href={href}>Read the case study</a>}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-asr]').forEach((root) => {
+    const lines = root.querySelectorAll<HTMLElement>('[data-stage]');
+    const steps = root.querySelectorAll<HTMLButtonElement>('.step');
+    const show = (i: number) => {
+      lines.forEach((el) => (el.hidden = Number(el.dataset.stage) !== i));
+      steps.forEach((el) => el.setAttribute('aria-pressed', String(Number(el.dataset.i) === i)));
+    };
+    let timers: number[] = [];
+    steps.forEach((el) =>
+      el.addEventListener('click', () => {
+        timers.forEach(clearTimeout);
+        show(Number(el.dataset.i));
+      }),
+    );
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      show(0);
+      timers = [window.setTimeout(() => show(1), 2200), window.setTimeout(() => show(2), 4400)];
+    }
+  });
+</script>
+
+<style>
+  .window {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    margin-bottom: 96px;
+    background: rgba(255, 255, 255, 0.64);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 0 #fff, 0 24px 60px rgba(20, 40, 110, 0.1);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--hair);
+    font-size: 12.5px;
+    color: var(--slate);
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+    margin-right: 10px;
+    flex: none;
+  }
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d9dde7;
+    display: block;
+  }
+  .asr {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .left {
+    padding: 32px 36px;
+    border-right: 1px solid var(--hair);
+  }
+  .right {
+    padding: 32px 36px;
+    background: rgba(245, 247, 251, 0.6);
+  }
+  .lbl {
+    font-size: 13px;
+    color: var(--slate);
+    margin-bottom: 10px;
+  }
+  .ref {
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+    color: var(--slate);
+  }
+  .hyp {
+    min-height: 44px;
+  }
+  .hyp-line {
+    font-size: 30px;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .w {
+    display: inline-block;
+    margin-right: 0.28em;
+    transition: color 0.4s ease, text-decoration-color 0.4s ease;
+    text-decoration: underline wavy transparent;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1.5px;
+  }
+  .w.err {
+    color: var(--err);
+    text-decoration-color: rgba(210, 63, 87, 0.55);
+  }
+  .stage {
+    margin-top: 26px;
+    font-size: 14px;
+    color: var(--slate);
+    max-width: 52ch;
+  }
+  .stage b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    padding: 12px 14px;
+    border: 0;
+    background: transparent;
+    border-radius: 12px;
+    font-size: 14.5px;
+    color: var(--slate);
+    cursor: pointer;
+    transition: background 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+  }
+  .step .v {
+    font-variant-numeric: tabular-nums;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .step[aria-pressed='true'] {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--hair);
+  }
+  .step[aria-pressed='true'] .v {
+    color: var(--blue);
+  }
+  .foot {
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+  .more {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blue);
+  }
+  @media (max-width: 719px) {
+    .asr {
+      grid-template-columns: 1fr;
+    }
+    .left {
+      border-right: 0;
+      border-bottom: 1px solid var(--hair);
+    }
+    .left,
+    .right {
+      padding: 24px 20px;
+    }
+    .ref {
+      font-size: 19px;
+    }
+    .hyp-line {
+      font-size: 24px;
+    }
+  }
+</style>

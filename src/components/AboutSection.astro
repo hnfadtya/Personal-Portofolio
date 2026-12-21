@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+
+const { education, skills } = (await getCollection('profile'))[0].data;
+const orgs = (await getCollection('organizations'))
+  .map((e) => e.data)
+  .sort((a, b) => b.start.localeCompare(a.start));
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const short = (m: string) => `${months[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+---
+
+<section id="about">
+  <h2>About</h2>
+
+  <div class="block">
+    <h3>Education</h3>
+    <div>
+      <div class="strong">{education.school}</div>
+      <div class="sub">
+        {education.degree}. {education.start.slice(0, 4)} to {education.end.slice(0, 4)}
+        {education.note ? `, ${education.note}` : ''}
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Organizations</h3>
+    <ul>
+      {
+        orgs.map((o) => (
+          <li class="org-row">
+            <div class="strong">{o.role}</div>
+            <div class="sub">
+              {o.org}. {short(o.start)} to {short(o.end)}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="block">
+    <h3>Skills</h3>
+    <dl>
+      {
+        skills.map((s) => (
+          <div class="skill">
+            <dt>{s.group}</dt>
+            <dd>{s.items.join(', ')}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  section {
+    padding: 0 0 96px;
+    scroll-margin-top: 80px;
+  }
+  h2 {
+    font-size: 34px;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-stretch: 94%;
+  }
+  .block {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+    border-top: 1px solid var(--hair);
+    padding: 24px 0;
+  }
+  .block:first-of-type {
+    margin-top: 24px;
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .strong {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    color: var(--slate);
+    font-size: 15px;
+    margin-top: 2px;
+  }
+  dl {
+    display: grid;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .skill {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    color: var(--slate);
+    line-height: 1.6;
+  }
+  @media (max-width: 859px) {
+    .block,
+    .skill {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+</style>

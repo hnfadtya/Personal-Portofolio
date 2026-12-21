@@ -1,0 +1,136 @@
+---
+import Artifact from './artifacts/Artifact.astro';
+import ScreenshotWindow from './artifacts/ScreenshotWindow.astro';
+import Facts from './Facts.astro';
+import ProjectDialog from './ProjectDialog.astro';
+
+interface Props {
+  p: any;
+  wide?: boolean;
+}
+const { p, wide = false } = Astro.props;
+// The hero already shows the full ASR decoding window, so the panel stays text only.
+const artifact = p.artifact && p.artifact.kind !== 'asr-decoding' ? p.artifact : undefined;
+const hasArt = Boolean(artifact || (!p.artifact && p.cover));
+const note = p.secondaryTrack === 'software' ? 'Also software' : p.secondaryTrack === 'ai' ? 'Also AI/ML' : undefined;
+const context = [p.context ?? p.role, note].filter(Boolean).join('. ');
+const dialogId = `dlg-${p.id}`;
+---
+
+<article class:list={['panel', { wide: wide && hasArt }]} data-project={p.id}>
+  {
+    hasArt && (
+      <div class="art">
+        {artifact ? <Artifact artifact={artifact} /> : <ScreenshotWindow src={p.cover} alt={`Screenshot of ${p.title}`} />}
+      </div>
+    )
+  }
+  <div class="txt">
+    {context && <div class="ctx">{context}</div>}
+    <h3>{p.title}</h3>
+    <p>{p.summary}</p>
+    {p.facts && p.facts.length > 0 && <Facts facts={p.facts} />}
+    <div class="act">
+      {
+        p.caseStudy ? (
+          <a href={`/projects/${p.id}`}>Read the case study</a>
+        ) : (
+          <button type="button" data-open={dialogId}>See details</button>
+        )
+      }
+    </div>
+  </div>
+  {!p.caseStudy && <ProjectDialog id={dialogId} p={p} />}
+</article>
+
+<style>
+  .panel {
+    border: 1px solid var(--hair);
+    border-radius: 18px;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .art {
+    background: var(--mist);
+    padding: 26px;
+    border-bottom: 1px solid var(--hair);
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+  .art > :global(*) {
+    min-width: 0;
+  }
+  .txt {
+    padding: 22px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .ctx {
+    font-size: 13px;
+    color: var(--slate);
+    margin-bottom: 6px;
+  }
+  h3 {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    font-stretch: 94%;
+    margin-bottom: 6px;
+  }
+  p {
+    color: var(--slate);
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  .act {
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .act a,
+  .act button {
+    font: inherit;
+    color: var(--blue);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .wide {
+    flex-direction: row;
+  }
+  .wide .art {
+    flex: 1.35;
+    border-bottom: 0;
+    border-right: 1px solid var(--hair);
+    padding: 32px;
+  }
+  .wide .txt {
+    flex: 1;
+    padding: 28px 30px;
+    justify-content: center;
+  }
+  @media (max-width: 859px) {
+    .wide {
+      flex-direction: column;
+    }
+    .wide .art {
+      border-right: 0;
+      border-bottom: 1px solid var(--hair);
+      padding: 26px;
+    }
+    .art {
+      padding: 20px;
+    }
+  }
+</style>

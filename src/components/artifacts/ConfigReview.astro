@@ -1,0 +1,85 @@
+---
+interface Props {
+  changes: { key: string; before: string; after: string }[];
+}
+const { changes } = Astro.props;
+const show = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : `"${v}"`);
+---
+
+<div class="review">
+  <div class="head">Proposed changes from one request</div>
+  {
+    changes.map((c) => (
+      <div class="chg">
+        <code>
+          <span class="del">− {c.key} = {show(c.before)}</span>
+          <span class="add">+ {c.key} = {show(c.after)}</span>
+        </code>
+        <div class="acts" aria-hidden="true">
+          <span>Decline</span>
+          <span class="yes">Accept</span>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .review {
+    border: 1px solid var(--hair);
+    border-radius: 16px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .head {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--slate);
+    border-bottom: 1px solid var(--hair);
+    background: var(--mist);
+  }
+  .chg {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .chg:last-child {
+    border-bottom: 0;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .del,
+  .add {
+    display: block;
+  }
+  .del {
+    color: var(--err);
+  }
+  .add {
+    color: var(--ok);
+  }
+  .acts {
+    display: flex;
+    gap: 6px;
+  }
+  .acts span {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--hair);
+  }
+  .acts .yes {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+</style>

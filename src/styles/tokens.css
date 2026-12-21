@@ -1,0 +1,21 @@
+:root {
+  --paper: #ffffff;
+  --mist: #f5f7fb;
+  --ink: #131a2e;
+  --slate: #586176;
+  --hair: #e5e9f2;
+  --blue: #2446c9;
+  --blue-soft: #e9efff;
+  --ok: #138a63;
+  --err: #d23f57;
+  --max: 1120px;
+  --gutter: 40px;
+  /* space the floating header occupies at the top of the page (margin + nav); >= real height */
+  --header-space: 80px;
+}
+
+@media (max-width: 719px) {
+  :root {
+    --gutter: 20px;
+  }
+}

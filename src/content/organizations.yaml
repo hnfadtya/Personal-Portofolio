@@ -1,0 +1,25 @@
+- id: hmif-senatorial
+  org: Students Association of Informatics Engineering (HMIF ITB)
+  role: Staff of Senatorial Council
+  start: "2025-09"
+  end: "2026-02"
+- id: km-itb-studies
+  org: Ministry of Studies, KM ITB
+  role: Staff
+  start: "2025-05"
+  end: "2025-11"
+- id: aksantara
+  org: Aksantara ITB (Drone Crafter Student Club)
+  role: Treasury of Long-Endurance-Low-Altitude team
+  start: "2025-01"
+  end: "2025-11"
+- id: hmif-alumni
+  org: Students Association of Informatics Engineering (HMIF ITB)
+  role: Staff of Alumni Relation Division
+  start: "2025-01"
+  end: "2025-04"
+- id: km-itb-hrd
+  org: Ministry of HRD, KM ITB
+  role: Staff
+  start: "2024-10"
+  end: "2025-01"

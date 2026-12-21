@@ -1,0 +1,21 @@
+- id: telkomsel
+  role: AI Engineer Intern
+  org: Telkomsel
+  unit: Transaction and Payment Domain
+  start: "2026-06"
+  end: "2026-08"
+  summary: Built an LLM assistant that reads requests sent as text, images, PDF, or Excel, and proposes configuration changes. A reviewer accepts or declines each one before anything is applied.
+  configReview:
+    changes:
+      - key: banner.title
+        before: Old campaign
+        after: New campaign
+      - key: banner.end_date
+        before: "2026-06-30"
+        after: "2026-07-31"
+- id: km-itb-frontend
+  role: Frontend Developer
+  org: Ministry of HRD, KM ITB
+  start: "2024-10"
+  end: "2025-01"
+  summary: Helped build a large student volunteering website with TypeScript and React. Student organizations use it to store and manage volunteering in one system.

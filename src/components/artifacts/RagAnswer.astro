@@ -1,0 +1,77 @@
+---
+interface Props {
+  question: string;
+  answer: string;
+  sources: string[];
+}
+const { question, answer, sources } = Astro.props;
+// Split "text [1] more" into text and marker parts.
+const parts = answer.split(/(\[\d+\])/).filter(Boolean);
+---
+
+<div class="rag" lang="id">
+  <div class="q">{question}</div>
+  <div class="ans">
+    {parts.map((p) => (/^\[\d+\]$/.test(p) ? <sup>{p.slice(1, -1)}</sup> : p))}
+    {
+      sources.length > 0 && (
+        <ol class="src">
+          {sources.map((s, i) => (
+            <li>
+              <sup>{i + 1}</sup>
+              {s}
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .rag {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .q {
+    align-self: flex-end;
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-radius: 14px 14px 4px 14px;
+    padding: 10px 14px;
+    font-size: 14px;
+    max-width: 92%;
+  }
+  .ans {
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-radius: 14px 14px 14px 4px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 96%;
+  }
+  sup {
+    color: var(--blue);
+    font-weight: 600;
+    font-size: 11px;
+    margin-left: 1px;
+  }
+  .src {
+    list-style: none;
+    padding: 8px 0 0;
+    margin-top: 8px;
+    border-top: 1px dashed var(--hair);
+    font-size: 12.5px;
+    color: var(--slate);
+    line-height: 1.6;
+  }
+  .src li {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  .src sup {
+    margin: 0 4px 0 0;
+  }
+</style>

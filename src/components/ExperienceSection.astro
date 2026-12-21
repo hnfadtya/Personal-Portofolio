@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import ConfigReview from './artifacts/ConfigReview.astro';
+
+const entries = (await getCollection('experience'))
+  .map((e) => e.data)
+  .sort((a, b) => b.start.localeCompare(a.start));
+
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const parse = (m: string) => ({ y: m.slice(0, 4), name: months[Number(m.slice(5, 7)) - 1] });
+function range(start: string, end: string) {
+  const s = parse(start);
+  if (end === 'present') return `${s.name} ${s.y} to present`;
+  const e = parse(end);
+  return s.y === e.y ? `${s.name} to ${e.name} ${e.y}` : `${s.name} ${s.y} to ${e.name} ${e.y}`;
+}
+---
+
+<section id="experience">
+  <h2>Experience</h2>
+  <div class="list">
+    {
+      entries.map((e) => (
+        <div class:list={['xp', { solo: !e.configReview }]}>
+          <div>
+            <div class="role">{e.role}</div>
+            <div class="org">
+              {e.org}
+              {e.unit ? `, ${e.unit}` : ''}. {range(e.start, e.end)}
+            </div>
+            <p>{e.summary}</p>
+          </div>
+          {e.configReview && <ConfigReview changes={e.configReview.changes} />}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  section {
+    padding: 0 0 96px;
+    scroll-margin-top: 80px;
+  }
+  h2 {
+    font-size: 34px;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-stretch: 94%;
+  }
+  .list {
+    display: grid;
+    gap: 40px;
+    margin-top: 24px;
+  }
+  .xp {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 40px;
+    align-items: center;
+    border-top: 1px solid var(--hair);
+    padding-top: 32px;
+  }
+  .xp.solo {
+    grid-template-columns: 1fr;
+  }
+  .role {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .org {
+    color: var(--slate);
+    margin-top: 4px;
+    font-size: 15px;
+  }
+  p {
+    margin-top: 16px;
+    color: var(--slate);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+  @media (max-width: 859px) {
+    .xp {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+</style>

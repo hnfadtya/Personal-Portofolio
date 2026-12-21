@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Rails from '../components/Rails.astro';
+import ProjectSection from '../components/ProjectSection.astro';
+import AchievementsSection from '../components/AchievementsSection.astro';
+import AboutSection from '../components/AboutSection.astro';
+import ExperienceSection from '../components/ExperienceSection.astro';
+---
+
+<Base title="Hanif Kalyana Aditya" description="Hanif Kalyana Aditya is an AI/ML engineer and software developer who builds models, web apps and mobile apps.">
+  <main>
+    <Hero />
+    <Rails>
+      <ExperienceSection />
+      <div class="tracks">
+        <ProjectSection
+          track="ai"
+          title="Selected AI/ML work"
+          lede="Models and systems I built for courses and competitions, with the results they reached."
+        />
+        <ProjectSection
+          track="software"
+          title="Selected software work"
+          lede="Web and mobile apps I built, from marketplaces to donation tracking."
+        />
+      </div>
+      <AchievementsSection />
+      <AboutSection />
+    </Rails>
+  </main>
+</Base>
+
+<style is:global>
+  .tracks {
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-focus='software'] .tracks > #software {
+    order: -1;
+  }
+</style>
