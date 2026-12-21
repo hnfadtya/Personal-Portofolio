@@ -10,6 +10,8 @@
   --err: #d23f57;
   --max: 1120px;
   --gutter: 40px;
+  /* space the floating header occupies at the top of the page (margin + nav); >= real height */
+  --header-space: 80px;
 }
 
 @media (max-width: 719px) {

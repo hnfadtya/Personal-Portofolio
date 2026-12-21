@@ -12,6 +12,18 @@ test('h1 has two tones', async ({ page }) => {
   expect(color).toBe('rgb(103, 112, 138)');
 });
 
+test('hero background extends behind the floating header', async ({ page }) => {
+  await page.goto('/');
+  const heroTop = await page.locator('#hero').evaluate((el) => el.getBoundingClientRect().top);
+  const headerBottom = await page
+    .locator('.site-header')
+    .evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(heroTop).toBeLessThanOrEqual(0);
+  // headline must still sit below the header
+  const h1Top = await page.locator('#hero h1').evaluate((el) => el.getBoundingClientRect().top);
+  expect(h1Top).toBeGreaterThan(headerBottom);
+});
+
 test('contours are static svg', async ({ page }) => {
   await page.goto('/');
   expect(await page.locator('#hero svg path').count()).toBeGreaterThan(10);

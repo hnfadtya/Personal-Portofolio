@@ -26,9 +26,12 @@ const [lead, ...rest] = profile.headline;
 </div>
 
 <style>
+  /* pull the hero up under the floating header so contours and aurora show through the glass */
   .page {
     position: relative;
     overflow: hidden;
+    margin-top: calc(-1 * var(--header-space));
+    padding-top: var(--header-space);
   }
   .aurora {
     position: absolute;

@@ -37,7 +37,7 @@ test('mobile menu works', async ({ page }, info) => {
   await page.goto('/');
   const link = page.locator('.nav a[href="#experience"]');
   await expect(link).toBeHidden();
-  const button = page.getByRole('button', { name: 'Menu' });
+  const button = page.getByRole('banner').getByRole('button', { name: 'Menu' });
   await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
   await expect(link).toBeVisible();
